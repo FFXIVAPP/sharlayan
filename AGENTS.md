@@ -64,10 +64,10 @@ Update the nearest `AGENTS.md` in the same commit whenever you add, rename, move
 
 - a directory has no `AGENTS.md`;
 - a source file or subdirectory isn't mentioned in its directory's `AGENTS.md`;
-- a file or directory it mentions no longer exists;
+- a file or directory it mentions no longer exists, or a table lists one that isn't in that directory;
 - it is too long: 120 lines here, 60 elsewhere.
 
-The test can't tell whether a description is still true, so reread the file when you change behaviour. Write only what isn't obvious from the code, put each fact in one place, and fix a length failure by trimming rather than raising the limit.
+It includes files you haven't committed yet. It can't tell whether a description is still true, and a pattern such as `*Mapper.cs` already covers new matching files, so reread the file when you change behaviour. Write only what isn't obvious from the code, put each fact in one place, and fix a length failure by trimming rather than raising the limit.
 
 ## Updating FFXIVClientStructs
 

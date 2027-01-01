@@ -27,6 +27,8 @@ namespace Sharlayan.Tests {
 
         private const int MaxRootLines = 120;
 
+        private static readonly string[] ReferenceExtensions = { ".Config", ".bat", ".cs", ".csproj", ".md", ".props", ".ps1", ".sln", ".targets", ".yml" };
+
         private static readonly string[] SourceExtensions = { ".bat", ".cs", ".csproj", ".ps1", ".yml" };
 
         private static readonly string Root = FindRoot();
@@ -71,6 +73,15 @@ namespace Sharlayan.Tests {
             problems.AddRange(children.Where(c => !mentions.Any(m => Matches(m, c))).Select(c => $"doesn't mention {c}"));
             problems.AddRange(mentions.Where(IsPath).Where(m => !Exists(directory, m)).Select(m => $"mentions {m}, which doesn't exist"));
 
+            // The first column of a table lists what is in this directory, so a file of the same
+            // name somewhere else doesn't count. Core and Models/Structures share many names.
+            problems.AddRange(Regex.Matches(text, @"^\|([^|\n]+)\|", RegexOptions.Multiline)
+                                   .SelectMany(row => Regex.Matches(row.Groups[1].Value, "`([^`]+)`"))
+                                   .Select(m => m.Groups[1].Value)
+                                   .Where(IsPath)
+                                   .Where(m => !IsInside(directory, m))
+                                   .Select(m => $"lists {m}, which isn't in this directory"));
+
             Assert.True(problems.Count == 0, $"{relativePath} is out of date: {string.Join("; ", problems)}.");
         }
 
@@ -99,21 +110,28 @@ namespace Sharlayan.Tests {
             return directory?.FullName ?? throw new DirectoryNotFoundException("Repository root not found.");
         }
 
-        // Only judge text that is plainly a path: a directory, or a name with a tracked source extension.
+        private static bool IsInside(string directory, string mention) {
+            string path = Combine(directory, mention);
+            return Files.Contains(path.TrimEnd('/')) || (mention.EndsWith('/') ? Directories.Contains(path.TrimEnd('/')) : Files.Any(f => Matches(path, f)));
+        }
+
+        // Only judge text that is plainly a path: a directory, or a name with a known extension.
         private static bool IsPath(string mention) {
-            return Regex.IsMatch(mention, @"^[\w.*/-]+$") && (mention.EndsWith('/') || SourceExtensions.Contains(Path.GetExtension(mention)) && mention[0] != '.');
+            return Regex.IsMatch(mention, @"^[\w.*/-]+$") && (mention.EndsWith('/') || ReferenceExtensions.Contains(Path.GetExtension(mention)) && mention[0] != '.');
         }
 
         private static string[] ListFiles() {
-            ProcessStartInfo start = new("git", "ls-files --cached --others --exclude-standard") {
+            ProcessStartInfo start = new("git", "-c core.quotePath=false ls-files --cached --others --exclude-standard") {
+                RedirectStandardError = true,
                 RedirectStandardOutput = true,
                 UseShellExecute = false,
                 WorkingDirectory = Root,
             };
             using Process git = Process.Start(start) ?? throw new InvalidOperationException("Could not start git.");
             string output = git.StandardOutput.ReadToEnd();
+            string error = git.StandardError.ReadToEnd();
             git.WaitForExit();
-            Assert.Equal(0, git.ExitCode);
+            Assert.True(git.ExitCode == 0, $"git ls-files failed, so AGENTS.md files can't be checked: {error}");
 
             return output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                          .Where(f => Path.Exists(Path.Combine(Root, f)))
