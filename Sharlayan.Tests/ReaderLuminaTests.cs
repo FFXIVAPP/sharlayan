@@ -25,7 +25,7 @@ namespace Sharlayan.Tests {
         [InlineData("de", Language.German)]
         [InlineData("fr", Language.French)]
         [InlineData("ja", Language.Japanese)]
-        [InlineData("jp", Language.Japanese)]  // alias — Chromatics passes "ja"/"jp" interchangeably
+        [InlineData("jp", Language.Japanese)]  // alias — callers pass "ja"/"jp" interchangeably
         public void MapLanguage_SupportedCodes_ResolveToLuminaLanguage(string code, Language expected) {
             Assert.Equal(expected, Reader.MapLanguage(code));
         }

@@ -5,7 +5,7 @@
 // </copyright>
 // <summary>
 //   Aggregates the lightweight "what is the game doing right now" fields that downstream
-//   apps (Chromatics) used to resolve via ad-hoc memory signatures. Every field is derived
+//   apps used to resolve via ad-hoc memory signatures. Every field is derived
 //   from an FFXIVClientStructs singleton (GameMain / Conditions / ContentsFinder /
 //   WeatherManager / BGMSystem); see Reader.GameState.cs for the actual read sites.
 //   Name lookups (Weather / BGM) are populated only when the configuration's
@@ -46,7 +46,7 @@ namespace Sharlayan.Models.ReadResults {
         /// <summary>QueueState >= 4 — Accepted (entering) or already inside the instance.</summary>
         public bool InInstance { get; internal set; }
 
-        /// <summary>Alias preserved for parity with the pre-rebuild Chromatics extension, which exposed this byte directly.</summary>
+        /// <summary>Alias preserved for parity with pre-9.0 consumer extensions, which exposed this byte directly.</summary>
         public byte InstanceState => this.ContentsFinderQueueState;
 
         // --- Weather --------------------------------------------------------------------

@@ -10,7 +10,7 @@
 //   proc highlighting all live here, computed by the game each frame.
 //
 //   The earlier mapping pointed at ActionManager.RecastDetail which has ONLY raw cooldown
-//   timers — Chromatics' Keybinds layer (and any consumer of Reader.GetActions) requires
+//   timers — any consumer of Reader.GetActions that shows hotbar state requires
 //   the full UI slot struct. RECAST_KEY now resolves via
 //   AtkStage → AtkArrayDataHolder.NumberArrays[ActionBar=7] → IntArray + 60 bytes
 //   (see FFXIVClientStructsDirectProvider). Container stride = 272 × 4 bytes per bar,

@@ -3,12 +3,20 @@ name: CI
 on:
   push:
     branches-ignore:
-      - master        # master is covered by release.yml
+      - main          # release.yml builds and tests main
   pull_request:
-    branches: ["master"]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
+    # Branches in this repository are already tested by the push event, so the
+    # pull_request event only needs to cover forks.
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: windows-latest
 
     steps:

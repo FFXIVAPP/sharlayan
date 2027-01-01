@@ -35,7 +35,7 @@ namespace Sharlayan {
         /// for more than this many consecutive calls.
         /// </para>
         /// <para>
-        /// Default is 10. At a 5 Hz poll cadence (Chromatics' default) this gives roughly a
+        /// Default is 10. At a 5 Hz poll cadence this gives roughly a
         /// 2-second decay; at 10 Hz roughly 1 second. Tune to your consumer's cadence — you
         /// want enough headroom to cover the 1–3 tick transient window without making a real
         /// logout take noticeably long to register.
