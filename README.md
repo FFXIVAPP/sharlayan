@@ -18,9 +18,17 @@ The long-dead [sharlayan-resources](https://github.com/FFXIVAPP/sharlayan-resour
 
 `FFXIVClientStructsDirect` is the default provider. The legacy JSON-feed-backed provider was removed in the 9.0 rebuild; there is no fallback path.
 
+## Upgrading to 9.3
+
+9.3.0 moves the Lumina dependency from 7.x to 8.x. If your project references Lumina directly, move it to 8.0.1 or later, otherwise NuGet can report a package downgrade (`NU1605`).
+
 ## Installation
 
-Add the NuGet-packed `Sharlayan.dll` (or a `ProjectReference` to `Sharlayan.csproj`) to your project. The submodule build is driven from `build.ps1`; see the harness project for a working example.
+```powershell
+dotnet add package Sharlayan
+```
+
+Sharlayan targets .NET 10. To build from source, clone with submodules and run `pwsh ./build.ps1 -SkipSubmoduleUpdate`, which needs PowerShell 7 and the .NET 10 SDK.
 
 ## Usage
 
@@ -35,8 +43,8 @@ Process game = Process.GetProcessesByName("ffxiv_dx11").FirstOrDefault()
 SharlayanConfiguration configuration = new() {
     ProcessModel = new ProcessModel { Process = game },
     // ResourceProvider defaults to FFXIVClientStructsDirect since 9.0.
-    // GameInstallPath is optional; if set, Lumina will load xivdatabase
-    // (actions, statuses, zones) from your local sqpack.
+    // GameInstallPath is optional. Lumina reads action, status and zone names
+    // from sqpack here, or from the running game's folder if it isn't set.
     GameInstallPath = Path.GetDirectoryName(game.MainModule!.FileName),
 };
 
@@ -46,30 +54,47 @@ MemoryHandler handler = SharlayanMemoryManager.Instance.AddHandler(configuration
 // your consumer must run as Administrator or AddHandler will fail to attach.
 ```
 
+Signature scanning runs in the background after `AddHandler`. Wait for the `OnMemoryLocationsFound` event, or check the matching `CanGet...()` method, before relying on a result. `GetCurrentPlayer()` has no such method; its `Entity` is null until a character is logged in.
+
 Reading:
 
 ```csharp
 var player = handler.Reader.GetCurrentPlayer().Entity;
-Console.WriteLine($"{player.Name} - {player.Job} Lv.{player.Level} HP {player.HPCurrent}/{player.HPMax}");
+if (player != null) {
+    Console.WriteLine($"{player.Name} - {player.Job} Lv.{player.Level} HP {player.HPCurrent}/{player.HPMax}");
+}
 
 var actors  = handler.Reader.GetActors();        // PCs, NPCs, monsters
 var party   = handler.Reader.GetPartyMembers();
 var target  = handler.Reader.GetTargetInfo();
-var chat    = handler.Reader.GetChatLog();       // first call primes the cursor; call again for new lines
+var chat    = handler.Reader.GetChatLog();       // first call primes the cursor; see below
 var actions = handler.Reader.GetActions();       // hotbars + recast timers
+var gauges  = handler.Reader.GetJobResources();  // job gauges; pass a job to resolve only that one
+var bags    = handler.Reader.GetInventory();
+var state   = handler.Reader.GetGameState();     // login, cutscene, duty finder, weather, music
 ```
+
+To keep reading chat, pass the position from the previous result:
+
+```csharp
+chat = handler.Reader.GetChatLog(chat.PreviousArrayIndex, chat.PreviousOffset);
+```
+
+The first call skips lines already in the game's chat buffer. Set `ChatLogFirstRunReadsBacklog = true` in the configuration to receive them, for example to catch the login messages.
 
 When switching processes:
 
 ```csharp
-SharlayanMemoryManager.Instance.RemoveHandler(configuration.ProcessModel);
+SharlayanMemoryManager.Instance.RemoveHandler(configuration.ProcessModel.ProcessID);
 ```
-
-Custom signature overrides (unusual - the built-in set covers every `Reader.*` surface) go through `configuration.ResourceProvider` by implementing `IResourceProvider`, not by hand-editing JSON in the working directory.
 
 ## Harness
 
 `pwsh .\harness.ps1` (from an elevated terminal) builds Sharlayan + the `Sharlayan.Harness` tool, attaches to the running client, and produces a diagnostic report at `reports/harness-<timestamp>.txt`. Useful both for verifying a new FCS submodule bump and for eye-checking live-read fields against what you see in-game.
+
+## Contributing
+
+[AGENTS.md](AGENTS.md) covers building, testing, project rules and releases, for people as well as coding agents. [DEPENDENCY.md](DEPENDENCY.md) lists everything Sharlayan reads from FFXIVClientStructs.
 
 ## Credits
 
@@ -77,7 +102,7 @@ Sharlayan's 9.0 rebuild is built on the work of several upstream projects. Each 
 
 - **[FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs)** - MIT, © 2021-2026 aers. Provides every game struct layout and the `[StaticAddress]` signatures Sharlayan resolves at runtime.
 - **[Lumina](https://github.com/NotAdam/Lumina)** and **Lumina.Excel** - MIT, © NotAdam and contributors. `sqpack` / Excel data loader used for actions, statuses, and territory data.
-- **[Newtonsoft.Json](https://www.newtonsoft.com/json)** - MIT, © James Newton-King. JSON serialisation for snapshotted legacy data.
+- **[Newtonsoft.Json](https://www.newtonsoft.com/json)** - MIT, © James Newton-King. JSON serialisation helpers.
 - **[NLog](https://nlog-project.org/)** - BSD-3-Clause, © NLog authors.
 - **[ILRepack](https://github.com/gluck/il-repack)** - Apache 2.0. Merges `FFXIVClientStructs.dll` + `InteropGenerator.Runtime.dll` into `Sharlayan.dll` at build time.
 

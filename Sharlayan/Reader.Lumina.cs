@@ -5,7 +5,7 @@
 // </copyright>
 // <summary>
 //   Thin Lumina-backed lookup helpers exposed on the public Reader surface so downstream
-//   consumers (e.g. Chromatics) can resolve zone names, exp tables, weather names, etc.
+//   consumers can resolve zone names, exp tables, weather names, etc.
 //   without importing Lumina types themselves — keeps the dependency chain linear:
 //       consumer → Sharlayan → { FFXIVClientStructs, Lumina }
 //

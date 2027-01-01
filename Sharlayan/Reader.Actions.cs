@@ -181,7 +181,7 @@ namespace Sharlayan {
                                         '+',
                                     }, StringSplitOptions.RemoveEmptyEntries);
                                 // Trim each segment so modifier names come out as "Ctrl"/"Alt"/"Shift"
-                                // rather than " Ctrl" — Chromatics does modifiers.Contains("Ctrl") which
+                                // rather than " Ctrl" — consumers call modifiers.Contains("Ctrl") which
                                 // is whitespace-sensitive.
                                 for (int t = 0; t < buttons.Length; t++) {
                                     buttons[t] = buttons[t].Trim();
