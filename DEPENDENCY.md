@@ -19,15 +19,15 @@ Each of these has a `public static partial Instance()` method decorated with `[S
 | `FFXIV/Client/Game/Group/GroupManager.cs` | `GroupManager` | `PARTYMAP` (+0x20), `PARTYCOUNT` (+0x7FFC) | `MainGroup._partyMembers[0]` / `MainGroup.MemberCount` |
 | `FFXIV/Client/Game/Control/TargetSystem.cs` | `TargetSystem` | `TARGET` | `Target` / `MouseOverTarget` / `FocusTarget` / `PreviousTarget` / `TargetObjectId` |
 | `FFXIV/Client/Game/InventoryManager.cs` | `InventoryManager` | `INVENTORY` | `Inventories` pointer @ +0x1E08 |
-| `FFXIV/Client/Game/JobGaugeManager.cs` | `JobGaugeManager` | `JOBRESOURCES` | struct base (+0); 21 gauges overlay at +0x08 |
+| `FFXIV/Client/Game/JobGaugeManager.cs` | `JobGaugeManager` | `JOBRESOURCES` | struct base (+0); 22 gauges overlay at +0x08 |
 | `FFXIV/Client/Game/GameMain.cs` | `GameMain` | `GAMEMAIN` (+0), `MAPINFO` (+0x4118) | `TerritoryLoadState` @ +0x4100; `TransitionTerritoryTypeId` / `CurrentMapId` |
 | `FFXIV/Client/Game/UI/TerritoryInfo.cs` | `TerritoryInfo` | `ZONEINFO` | `MapIdOverride` @ +0x14 |
 | `FFXIV/Client/Game/UI/UIState.cs` | `UIState` | `ENMITYMAP` (+0x08), `ENMITY_COUNT` (+0x108), `AGROMAP` (+0x110), `AGRO_COUNT` (+0xA10) | `Hate._hateInfo` / `Hate.HateArrayLength` / `Hater._haters` / `Hater.HaterCount` |
-| `FFXIV/Client/Game/Conditions.cs` | `Conditions` | `CONDITIONS` | bool array; bits 35 / 58 / 78 for cutscene, 34 for BoundByDuty |
+| `FFXIV/Client/Game/Conditions.cs` | `Conditions` | `CONDITIONS` | bool array (one byte per condition); 35 / 58 / 78 for cutscenes, 45 / 51 for moving between areas |
 | `FFXIV/Client/Game/UI/ContentsFinder.cs` | `ContentsFinder` | `CONTENTSFINDER` | `QueueInfo.QueueState` @ +0x75 |
 | `FFXIV/Client/Game/WeatherManager.cs` | `WeatherManager` | `WEATHER` | `WeatherId` @ +0x64 |
 | `FFXIV/Client/Game/BGMSystem.cs` | `BGMSystem` | `BGMSYSTEM` | `Scenes` StdVector @ +0xC0 walked: each scene exposes `PlayingBgmId` (+0x0E), `BgmId` (+0x0C), `PreviousBgmId` (+0x10), `PlayState` (+0x50), `EnableCustomFade` (+0x30), `FadeOutTime` (+0x38), `FadeInTime` (+0x3C) into `BgmScenes[]`. Per-scene Lumina preset fades (`Preset*` floats in seconds) sourced from `BGMFade.SceneIn` → `BGMFadeType` (FadeOutTime / FadeInTime / FadeInStartTime / ResumeFadeInTime). Highest-priority non-silence `PlayingBgmId` also flat-mapped to `CurrentBgmId/SceneId/TargetId`. `isPointer=true` |
-| `FFXIV/Client/Sound/SoundManager.cs` | `SoundManager` | `SOUNDMANAGER` | `ActiveSoundDataListHead` @ +0x228 walked via `ISoundData.Next` (+0x18) reading `SoundData.IsLoadingSoundResource` (+0xB8) → `AnySoundLoading`. First 8 floats of private `_FFTBlue1` (+0x1358, post-master-volume music-bus FFT) summed → `IsBgmAudible`. `isPointer=true` |
+| `FFXIV/Client/Sound/SoundManager.cs` | `SoundManager` | `SOUNDMANAGER` | `ActiveSoundDataListHead` @ +0x230 walked via `ISoundData.Next` (+0x18) reading `SoundData.IsLoadingSoundResource` (+0xB8) → `AnySoundLoading`. First 8 floats of private `_FFTBlue1` (+0x1360, post-master-volume music-bus FFT) summed → `IsBgmAudible`. `isPointer=true` |
 | `FFXIV/Client/System/Framework/Framework.cs` | `Framework` | `CHATLOG`, `HOTBAR` | Multi-hop base for UIModule chain (see below); `isPointer=true` |
 | `FFXIV/Component/GUI/AtkStage.cs` | `AtkStage` | `RECAST` | Multi-hop base for NumberArray chain (see below); `isPointer=true` |
 
@@ -85,18 +85,18 @@ Each entry below is `Sharlayan.Resources.Mappers.*Mapper.Build()` computing a by
 | `TargetInfoMapper` | `FFXIV/Client/Game/Control/TargetSystem.cs` + `FFXIV/Client/Game/Character/Character.cs` | `Target` / `TargetObjectId` / `MouseOverTarget` / `FocusTarget` / `PreviousTarget`; `sizeof(Character)` |
 | `EnmityItemMapper` | `FFXIV/Client/Game/UI/Hater.cs` (nested `HaterInfo`) | `_name` / `EntityId` / `Enmity` — used by `Reader.CurrentPlayer` for AGROMAP (mobs targeting you) |
 | `HateItemMapper` | `FFXIV/Client/Game/UI/Hate.cs` (nested `HateInfo`) | `EntityId` / `Enmity` — used by `Reader.Target` for ENMITYMAP (enmity list on current target) |
-| `JobResourcesMapper` | `FFXIV/Client/Game/Gauge/JobGauges.cs` (all 21 gauges in one file) | Per-gauge fields — see mapper source for the full table (PLD/WAR/DRK/GNB/MNK/DRG/NIN/SAM/RPR/VPR/BRD/MCH/DNC/BLM/SMN/RDM/PCT/WHM/SCH/AST/SGE, plus **BST** — `BeastmasterGauge` arrived in game patch 7.57; `TPGauge`/`PetTPGauge`/`PetTPAtLastUse`/`ActiveBattlehorn`/`InstinctualComboState`/`CurrentAffinity`/`ChainCount`/`KinshipState`/`InstinctState` at 0x08-0x10, gauge size 0x18. BLU is still the only job with no gauge at all). Two offsets come from private backing fields via string-name reflection: `BlackMageGauge.BitFieldD` (0x0D — Enochian/Paradox/AstralSoul bits; replaced the `[Obsolete]` `EnochianFlags` in 7.57) and `SummonerGauge.BitFieldE` (0x0E — AttunementType/AttunementCount; replaced `[Obsolete]` `Attunement`). `JobResourceResolver` masks the bits itself, so Sharlayan still surfaces the raw byte. |
+| `JobResourcesMapper` | `FFXIV/Client/Game/Gauge/JobGauges.cs` (all 22 gauges in one file) | Per-gauge fields — see mapper source for the full table (PLD/WAR/DRK/GNB/MNK/DRG/NIN/SAM/RPR/VPR/BRD/MCH/DNC/BLM/SMN/RDM/PCT/WHM/SCH/AST/SGE, plus **BST** — `BeastmasterGauge` arrived in game patch 7.57; `TPGauge`/`PetTPGauge`/`PetTPAtLastUse`/`ActiveBattlehorn`/`InstinctualComboState`/`CurrentAffinity`/`ChainCount`/`KinshipState`/`InstinctState` at 0x08-0x10, gauge size 0x18. BLU is still the only job with no gauge at all). Two offsets come from private backing fields via string-name reflection: `BlackMageGauge.BitFieldD` (0x0D — Enochian/Paradox/AstralSoul bits; replaced the `[Obsolete]` `EnochianFlags` in 7.57) and `SummonerGauge.BitFieldE` (0x0E — AttunementType/AttunementCount; replaced `[Obsolete]` `Attunement`). Bit positions live in `GaugeBitField`; see [Gauge bitfield layouts](#gauge-bitfield-layouts). Summoner `Attunement` is surfaced as the raw byte. |
 | `ChatLogPointersMapper` | `FFXIV/Component/Log/LogModule.cs` | `LogMessageIndex` / `LogMessageData` StdVector pairs |
 
 ---
 
 ### Gauge bitfield layouts
 
-Some gauges pack several values into one byte and `JobResourceResolver` masks the bits by hand.
-FCS declares the same layout with `[BitField]` attributes, so
-`Sharlayan.Tests/Resources/Providers/GaugeBitFieldContractTests.cs` reads those attributes by
-reflection and pins each `(name, start bit, width)`. A field *moving* is invisible to this project
-by design; a field changing *meaning* is not — these tests are what catch an upstream bit reshuffle.
+Some gauges pack several values into one byte. `Sharlayan/Utilities/GaugeBitField.cs` declares each
+position once and `JobResourceResolver` decodes through it. FCS declares the same layout with
+`[BitField]` attributes, and `GaugeBitFieldContractTests` compares the two by reflection, so an
+upstream bit reshuffle fails a test. A field *moving* needs no change here; a field changing
+*meaning* does. Positions below are start bit + width.
 
 | FCS type | Backing field | Bitfields |
 |----------|---------------|-----------|
@@ -124,6 +124,7 @@ Change one only after confirming the corresponding Reader still reads the whole 
 | `HaterInfo` | `0x48` | `EnmityItemMapper.SourceSize` — agro list stride |
 | `HateInfo` | `0x08` | `HateItemMapper.SourceSize` — hate list stride |
 | `JobGaugeManager` | `0x60` | `JobResourcesMapper.SourceSize` |
+| `PlayerState` | `0x928` | `PlayerInfoMapper.SourceSize` — per-poll read buffer |
 | `RaptureHotbarModule.HotbarSlot` | `0xE8` | `HotBarItemMapper.ItemSize` — per-slot stride |
 | `ActionBarSlotNumberArray` | `17 * 4` | `RecastItemMapper.ItemSize` — per-slot stride |
 | `InventoryContainer` | `0x20` | `InventoryContainerMapper.SourceSize` — per-container stride |
@@ -134,10 +135,12 @@ Change one only after confirming the corresponding Reader still reads the whole 
 - **`Reader.GameState.cs`** reads these via Lumina (NuGet, not FCS):
   - `Lumina.Excel.Sheets.Weather` — `.Name` for `CurrentWeatherName`.
   - `Lumina.Excel.Sheets.BGM` — `.File` for `CurrentBgmFile`.
+  - `Lumina.Excel.Sheets.BGMFade` / `BGMFadeType` — per-scene preset fade times.
 - **`Reader.Lumina.cs`** exposes generic Lumina lookups for downstream consumers so they don't import Lumina themselves:
   - `GetZoneName(territoryId, language)` — `TerritoryType` → `PlaceName` join.
   - `GetExpTable()` — full `ParamGrow` sheet as `level → ExpToNext`.
   - `GetWeatherName(weatherId, language)` — generic form of the above.
+- **`LuminaLookup.cs`** resolves a name in any shipped language to a row id: `Weather`, `Action`, `Status`, `PlaceName`, `ContentFinderCondition`, `Item`, `BNpcName`, `ENpcResident`, `Mount`, `Companion`.
 - **`LuminaXivDatabaseProvider.cs`** reads `Action` / `Status` / `TerritoryType` / `PlaceName` from Lumina for `xivdatabase` content.
 
 ---
@@ -151,4 +154,4 @@ Upstream FCS changes that will surface as failures (in order of severity):
 3. **Renamed singleton type (e.g. `BGMSystem` → `BGMPlayer`)** — the extractor cache's name lookup fails; integrity test catches it (`SingletonTypeNames_Resolve`).
 4. **Changed `[FieldOffset]` on any referenced field** — the provider and `Reader.GameState` inherit the new offset automatically and **keep working**. The integrity test's documentation pins fail with a clear before/after value, prompting a `DEPENDENCY.md` refresh but not a fix.
 5. **`[StaticAddress]` attribute removed** — test catches absence.
-6. **`[StaticAddress]` pattern changed but attribute preserved** — silent; detected only by running `harness.ps1` against the current game binary (the [7] scanner diff will flag the miss).
+6. **`[StaticAddress]` pattern changed but attribute preserved** — silent; detected only by running `harness.ps1` against the current game binary (section [3] should list 22 locations; a key missing from it no longer matches).
