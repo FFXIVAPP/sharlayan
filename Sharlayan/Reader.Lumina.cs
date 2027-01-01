@@ -55,7 +55,7 @@ namespace Sharlayan {
                 var terri = territorySheet.GetRow(territoryId);
                 uint placeNameId = terri.PlaceName.RowId;
                 if (placeNameId == 0 || placeSheet == null || !placeSheet.HasRow(placeNameId)) return null;
-                return placeSheet.GetRow(placeNameId).Name.ExtractText();
+                return placeSheet.GetRow(placeNameId).Name.ToString();
             }
             catch {
                 return null;
@@ -98,7 +98,7 @@ namespace Sharlayan {
                     this._weatherSheets[lang] = sheet;
                 }
                 if (sheet == null || !sheet.HasRow(weatherId)) return null;
-                return sheet.GetRow(weatherId).Name.ExtractText();
+                return sheet.GetRow(weatherId).Name.ToString();
             }
             catch {
                 return null;

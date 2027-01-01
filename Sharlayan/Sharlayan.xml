@@ -577,6 +577,24 @@
             <param name="currentArrayIndex">Index one past the newest entry, already clamped to <paramref name="indexes"/>.</param>
             <param name="indexes">The client's entry-offset table.</param>
         </member>
+        <member name="T:Sharlayan.Utilities.GaugeBits">
+            <summary>
+            A packed field: <paramref name="Index"/> is the start bit, <paramref name="Length"/> the
+            width in bits. Mirrors FCS' <c>BitField&lt;T&gt;(name, index, length)</c>.
+            </summary>
+        </member>
+        <member name="M:Sharlayan.Utilities.GaugeBits.#ctor(System.Int32,System.Int32)">
+            <summary>
+            A packed field: <paramref name="Index"/> is the start bit, <paramref name="Length"/> the
+            width in bits. Mirrors FCS' <c>BitField&lt;T&gt;(name, index, length)</c>.
+            </summary>
+        </member>
+        <member name="M:Sharlayan.Utilities.GaugeBitField.Extract(System.Int32,Sharlayan.Utilities.GaugeBits)">
+            <summary>Extracts a packed field from the raw gauge value.</summary>
+        </member>
+        <member name="M:Sharlayan.Utilities.GaugeBitField.Flag(System.Int32,Sharlayan.Utilities.GaugeBits)">
+            <summary>Extracts a packed single-bit field as a bool.</summary>
+        </member>
         <member name="M:Sharlayan.Utilities.LocalizationHelper.SelectLocalized(Sharlayan.Models.Localization,Sharlayan.Enums.GameLanguage)">
             <summary>
             Returns the localised string for <paramref name="language"/>. Falls back to

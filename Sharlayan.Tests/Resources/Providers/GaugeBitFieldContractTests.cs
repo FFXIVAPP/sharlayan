@@ -127,15 +127,15 @@ namespace Sharlayan.Tests.Resources.Providers {
         // ------------------------------------------------------------------------------
 
         private static void AssertMatchesFcs<T>(string backingFieldName, params (string Name, GaugeBits Ours)[] expected) {
-            FieldInfo field = typeof(T).GetField(backingFieldName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            FieldInfo? field = typeof(T).GetField(backingFieldName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             Assert.NotNull(field);
 
-            (string Name, int Index, int Length)[] fromFcs = BitFieldsOn(field);
+            (string Name, int Index, int Length)[] fromFcs = BitFieldsOn(field!);
 
             Assert.Equal(expected.Length, fromFcs.Length);
 
             foreach ((string name, GaugeBits ours) in expected) {
-                (string Name, int Index, int Length) theirs = Assert.Single(fromFcs.Where(f => f.Name == name));
+                (string Name, int Index, int Length) theirs = Assert.Single(fromFcs, f => f.Name == name);
                 Assert.Equal(theirs.Index, ours.Index);
                 Assert.Equal(theirs.Length, ours.Length);
             }

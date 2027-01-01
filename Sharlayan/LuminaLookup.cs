@@ -51,43 +51,43 @@ namespace Sharlayan {
 
         /// <summary>Translate a Weather row's localised name (e.g. "Moon Dust") to its universal RowId.</summary>
         public static uint? WeatherIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<Weather>(configuration, name, r => r.Name.ExtractText());
+            => FindRowId<Weather>(configuration, name, r => r.Name.ToString());
 
         /// <summary>Translate an Action row's localised name (e.g. "リフルジェントアロー") to its universal RowId.</summary>
         public static uint? ActionIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<Lumina.Excel.Sheets.Action>(configuration, name, r => r.Name.ExtractText());
+            => FindRowId<Lumina.Excel.Sheets.Action>(configuration, name, r => r.Name.ToString());
 
         /// <summary>Translate a Status (status effect) row's localised name to its universal RowId.</summary>
         public static uint? StatusIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<Status>(configuration, name, r => r.Name.ExtractText());
+            => FindRowId<Status>(configuration, name, r => r.Name.ToString());
 
         /// <summary>Translate a PlaceName row's localised name (zones / fields / districts) to its universal RowId.</summary>
         public static uint? PlaceNameIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<PlaceName>(configuration, name, r => r.Name.ExtractText());
+            => FindRowId<PlaceName>(configuration, name, r => r.Name.ToString());
 
         /// <summary>Translate a ContentFinderCondition (duty / instance / raid) localised name to its universal RowId.</summary>
         public static uint? ContentFinderConditionIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<ContentFinderCondition>(configuration, name, r => r.Name.ExtractText());
+            => FindRowId<ContentFinderCondition>(configuration, name, r => r.Name.ToString());
 
         /// <summary>Translate an Item row's localised name to its universal RowId.</summary>
         public static uint? ItemIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<Item>(configuration, name, r => r.Name.ExtractText());
+            => FindRowId<Item>(configuration, name, r => r.Name.ToString());
 
         /// <summary>Translate a BNpcName (battle NPC / mob) row's Singular localised name to its universal RowId.</summary>
         public static uint? BNpcNameIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<BNpcName>(configuration, name, r => r.Singular.ExtractText());
+            => FindRowId<BNpcName>(configuration, name, r => r.Singular.ToString());
 
         /// <summary>Translate an ENpcResident (event NPC / friendly NPC) Singular localised name to its universal RowId.</summary>
         public static uint? ENpcResidentIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<ENpcResident>(configuration, name, r => r.Singular.ExtractText());
+            => FindRowId<ENpcResident>(configuration, name, r => r.Singular.ToString());
 
         /// <summary>Translate a Mount row's Singular localised name to its universal RowId.</summary>
         public static uint? MountIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<Mount>(configuration, name, r => r.Singular.ExtractText());
+            => FindRowId<Mount>(configuration, name, r => r.Singular.ToString());
 
         /// <summary>Translate a Companion (minion) row's Singular localised name to its universal RowId.</summary>
         public static uint? CompanionIdFromName(SharlayanConfiguration configuration, string name)
-            => FindRowId<Companion>(configuration, name, r => r.Singular.ExtractText());
+            => FindRowId<Companion>(configuration, name, r => r.Singular.ToString());
 
         /// <summary>
         /// Lower-level entry point: given a sheet row type and a name selector, return the

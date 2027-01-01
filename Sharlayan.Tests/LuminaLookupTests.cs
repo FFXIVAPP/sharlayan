@@ -99,7 +99,7 @@ namespace Sharlayan.Tests {
 
         [Fact]
         public void FindRowId_NullConfiguration_ReturnsNull() {
-            Assert.Null(LuminaLookup.FindRowId<Lumina.Excel.Sheets.Weather>(null!, "Moon Dust", r => r.Name.ExtractText()));
+            Assert.Null(LuminaLookup.FindRowId<Lumina.Excel.Sheets.Weather>(null!, "Moon Dust", r => r.Name.ToString()));
         }
 
         [Fact]

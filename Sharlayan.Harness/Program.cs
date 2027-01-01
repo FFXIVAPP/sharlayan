@@ -271,7 +271,7 @@ internal static class Program {
             try {
                 var action = lumina.Excel.GetSheet<global::Lumina.Excel.Sheets.Action>();
                 if (action.HasRow(7)) {
-                    Log($"    Action[7].Name     : \"{action.GetRow(7).Name.ExtractText()}\"");
+                    Log($"    Action[7].Name     : \"{action.GetRow(7).Name.ToString()}\"");
                 }
             }
             catch { }
@@ -285,7 +285,7 @@ internal static class Program {
                         if (territory.HasRow(tid)) {
                             uint pnId = territory.GetRow(tid).PlaceName.RowId;
                             if (place.HasRow(pnId)) {
-                                Log($"    Current territory[{tid}].PlaceName = \"{place.GetRow(pnId).Name.ExtractText()}\"");
+                                Log($"    Current territory[{tid}].PlaceName = \"{place.GetRow(pnId).Name.ToString()}\"");
                             }
                         }
                     }

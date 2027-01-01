@@ -78,7 +78,7 @@ namespace Sharlayan {
         private uint[] _scenePresetFadeTypeRowIds;
         private Lumina.Excel.ExcelSheet<Lumina.Excel.Sheets.BGMFadeType> _bgmFadeTypeSheet;
         private bool _sheetsAttempted;
-        // F88: cache resolved ExtractText() results keyed by row id — these strings are stable
+        // F88: cache resolved ToString() results keyed by row id — these strings are stable
         // within a zone (weather/BGM rarely change) so caching avoids per-poll allocations.
         private uint _cachedWeatherId;
         private string _cachedWeatherName;
@@ -306,18 +306,18 @@ namespace Sharlayan {
             this.EnsureLuminaSheets();
             try {
                 if (this._weatherSheetEn != null && result.CurrentWeatherId != 0 && this._weatherSheetEn.HasRow(result.CurrentWeatherId)) {
-                    // F88: only call ExtractText() when the weather id has changed; reuse cached string otherwise.
+                    // F88: only call ToString() when the weather id has changed; reuse cached string otherwise.
                     if (result.CurrentWeatherId != this._cachedWeatherId) {
                         this._cachedWeatherId = result.CurrentWeatherId;
-                        this._cachedWeatherName = this._weatherSheetEn.GetRow(result.CurrentWeatherId).Name.ExtractText();
+                        this._cachedWeatherName = this._weatherSheetEn.GetRow(result.CurrentWeatherId).Name.ToString();
                     }
                     result.CurrentWeatherName = this._cachedWeatherName;
                 }
                 if (this._bgmSheetEn != null && result.CurrentBgmId != 0 && this._bgmSheetEn.HasRow(result.CurrentBgmId)) {
-                    // F88: only call ExtractText() when the BGM id has changed.
+                    // F88: only call ToString() when the BGM id has changed.
                     if (result.CurrentBgmId != this._cachedBgmId) {
                         this._cachedBgmId = result.CurrentBgmId;
-                        this._cachedBgmFile = this._bgmSheetEn.GetRow(result.CurrentBgmId).File.ExtractText();
+                        this._cachedBgmFile = this._bgmSheetEn.GetRow(result.CurrentBgmId).File.ToString();
                     }
                     result.CurrentBgmFile = this._cachedBgmFile;
                 }
@@ -336,12 +336,12 @@ namespace Sharlayan {
                             if (idx >= 0 && idx < this._cachedSceneBgmIds.Length) {
                                 if (info.PlayingBgmId != this._cachedSceneBgmIds[idx]) {
                                     this._cachedSceneBgmIds[idx] = info.PlayingBgmId;
-                                    this._cachedSceneBgmFiles[idx] = this._bgmSheetEn.GetRow(info.PlayingBgmId).File.ExtractText();
+                                    this._cachedSceneBgmFiles[idx] = this._bgmSheetEn.GetRow(info.PlayingBgmId).File.ToString();
                                 }
                                 info.PlayingBgmFile = this._cachedSceneBgmFiles[idx];
                             }
                             else {
-                                info.PlayingBgmFile = this._bgmSheetEn.GetRow(info.PlayingBgmId).File.ExtractText();
+                                info.PlayingBgmFile = this._bgmSheetEn.GetRow(info.PlayingBgmId).File.ToString();
                             }
                         }
                         // BGMFade preset lookup — scene → first matching BGMFadeType.

@@ -63,10 +63,10 @@ namespace Sharlayan.Resources.Providers {
                     uint id = row.RowId;
                     ActionItem item = new ActionItem {
                         Name = BuildLocalization(
-                            row.Name.ExtractText(),
-                            (jp != null && jp.HasRow(id)) ? jp.GetRow(id).Name.ExtractText() : string.Empty,
-                            (de != null && de.HasRow(id)) ? de.GetRow(id).Name.ExtractText() : string.Empty,
-                            (fr != null && fr.HasRow(id)) ? fr.GetRow(id).Name.ExtractText() : string.Empty),
+                            row.Name.ToString(),
+                            (jp != null && jp.HasRow(id)) ? jp.GetRow(id).Name.ToString() : string.Empty,
+                            (de != null && de.HasRow(id)) ? de.GetRow(id).Name.ToString() : string.Empty,
+                            (fr != null && fr.HasRow(id)) ? fr.GetRow(id).Name.ToString() : string.Empty),
                         Icon = row.Icon,
                         ClassJob = row.ClassJob.RowId == 0 ? 0 : (int)row.ClassJob.RowId,
                         ClassJobCategory = (int)row.ClassJobCategory.RowId,
@@ -108,10 +108,10 @@ namespace Sharlayan.Resources.Providers {
                     uint id = row.RowId;
                     StatusItem item = new StatusItem {
                         Name = BuildLocalization(
-                            row.Name.ExtractText(),
-                            (jp != null && jp.HasRow(id)) ? jp.GetRow(id).Name.ExtractText() : string.Empty,
-                            (de != null && de.HasRow(id)) ? de.GetRow(id).Name.ExtractText() : string.Empty,
-                            (fr != null && fr.HasRow(id)) ? fr.GetRow(id).Name.ExtractText() : string.Empty),
+                            row.Name.ToString(),
+                            (jp != null && jp.HasRow(id)) ? jp.GetRow(id).Name.ToString() : string.Empty,
+                            (de != null && de.HasRow(id)) ? de.GetRow(id).Name.ToString() : string.Empty,
+                            (fr != null && fr.HasRow(id)) ? fr.GetRow(id).Name.ToString() : string.Empty),
                         CompanyAction = row.IsFcBuff,
                         // MaxStacks lets resolvers distinguish stacking debuffs (where
                         // Status.Param = stack count) from non-stacking buffs (where Param
@@ -160,10 +160,10 @@ namespace Sharlayan.Resources.Providers {
                         Index = id,
                         IsDungeonInstance = row.ExclusiveType == 2,  // 2 = instanced content
                         Name = BuildLocalization(
-                            (placeNameEn != null && placeNameEn.HasRow(placeNameId)) ? placeNameEn.GetRow(placeNameId).Name.ExtractText() : string.Empty,
-                            (placeNameJp != null && placeNameJp.HasRow(placeNameId)) ? placeNameJp.GetRow(placeNameId).Name.ExtractText() : string.Empty,
-                            (placeNameDe != null && placeNameDe.HasRow(placeNameId)) ? placeNameDe.GetRow(placeNameId).Name.ExtractText() : string.Empty,
-                            (placeNameFr != null && placeNameFr.HasRow(placeNameId)) ? placeNameFr.GetRow(placeNameId).Name.ExtractText() : string.Empty),
+                            (placeNameEn != null && placeNameEn.HasRow(placeNameId)) ? placeNameEn.GetRow(placeNameId).Name.ToString() : string.Empty,
+                            (placeNameJp != null && placeNameJp.HasRow(placeNameId)) ? placeNameJp.GetRow(placeNameId).Name.ToString() : string.Empty,
+                            (placeNameDe != null && placeNameDe.HasRow(placeNameId)) ? placeNameDe.GetRow(placeNameId).Name.ToString() : string.Empty,
+                            (placeNameFr != null && placeNameFr.HasRow(placeNameId)) ? placeNameFr.GetRow(placeNameId).Name.ToString() : string.Empty),
                     };
                     zones.AddOrUpdate(id, item, (_, _) => item);
                 }
