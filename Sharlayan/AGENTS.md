@@ -1,49 +1,48 @@
-# AGENTS.md - library
+# Sharlayan library
 
-Read the root `AGENTS.md` first. This covers the library project only.
+The NuGet package itself: attaches to the game, finds data in its memory and returns it as C# objects.
 
 ## How a value gets read
 
-1. `Resources/Providers/FFXIVClientStructsSignatureExtractor.cs` turns FCS `[StaticAddress]` attributes into scanner signatures.
-2. `Resources/Providers/FFXIVClientStructsDirectProvider.cs` maps the 22 scanner keys to an FCS type plus offsets.
-3. `Scanner.cs` finds those signatures in the running game and fills `Scanner.Locations`. This runs in the background after attach.
-4. `Resources/Mappers/*Mapper.cs` build the field offsets held in `Models/Structures/`.
-5. `Reader.*.cs` reads memory, and `Utilities/*Resolver.cs` turns the bytes into the public types in `Core/`.
+1. `SharlayanMemoryManager.cs` creates a `MemoryHandler.cs` for a process.
+2. `Resources/` builds signatures and field offsets from FFXIVClientStructs (FCS), and loads names through Lumina.
+3. `Scanner.cs` finds the signatures in the background and fills `Scanner.Locations`.
+4. `Reader.*.cs` reads memory at those locations, using offsets from `Models/Structures/`.
+5. Resolvers in `Utilities/` turn the bytes into the public types in `Core/`.
 
-`Models/Structures/*` holds **offsets**; `Core/*` holds **values**. Several classes share a name across the two.
+## Files here
 
-## Offsets
+| Files | Purpose |
+|---|---|
+| `Reader.cs`, `Reader.*.cs` | The public read API, one partial file per area |
+| `MemoryHandler.cs`, `MemoryLocation.cs`, `UnsafeNativeMethods.cs` | Process access and pointer chains |
+| `Scanner.cs`, `Signatures.cs` | Signature scan and the scanner key names |
+| `SharlayanConfiguration.cs`, `SharlayanMemoryManager.cs` | Settings and entry point for consumers |
+| `LuminaLookup.cs` | Name to id lookups |
+| `ClearingArrayPool.cs`, `Constants.cs` | Buffer pool, shared constants |
+| `Sharlayan.csproj`, `version.props`, `ILRepack.targets` | Build, packaging and version |
 
-- Public FCS field: `Marshal.OffsetOf<T>(nameof(T.Field))`. A rename becomes a compile error.
-- Private field, or a struct `Marshal` can't handle: `FieldOffsetReader.OffsetOf<T>("_field")`. Add an integrity test, because only a test will notice a rename.
-- Sizes: `Marshal.SizeOf<T>()` or `FieldOffsetReader.SizeOf<T>()`. If the size drives a buffer or a stride, pin it in `FCSStructSizes_MatchPinnedValues`.
-- Packed bits: declare them in `Utilities/GaugeBitField.cs` and cover them in `GaugeBitFieldContractTests`. Don't write shifts and masks inline.
-- No FCS equivalent: use `-1`. Resolvers skip negative offsets, whereas `0` would read the start of the struct.
+Other folders: `Delegates/` (actors remembered between reads), `Models/`, `Enums/`, `Extensions/`, `Properties/`. `FFXIVClientStructs/` is a third-party submodule; don't edit it.
 
 ## Reading memory
 
-Readers are polled many times a second.
+Consumers poll these methods many times a second.
 
 - Read a contiguous block once and parse it, rather than one call per field.
-- Resolve a `Scanner.Locations[...]` entry once per call. Each access walks the pointer chain again.
+- Resolve a `Scanner.Locations[...]` entry once per call; each access walks its pointer chain again.
 - Rent from `BufferPool` and return in a `finally`. Rented arrays can be longer than requested.
-- Parse with `SharlayanBitConverter.TryTo*`, which returns a default when out of range.
-- Use `Peek` when failure matters. `GetInt32` and similar return `0` both for a failed read and for a real zero.
-- Return new result objects. Callers may keep an earlier result to compare against.
+- Use `Peek` when failure matters. `GetInt32` and similar return `0` for both a failed read and a real zero.
+- On its first successful call `GetChatLog()` skips lines already buffered, unless `ChatLogFirstRunReadsBacklog` is set.
+- `ActionItem.KeyBinds` comes from `_popUpKeybindHint`; `_keybindHint` is packed binary.
 
 ## Adding a job
 
-1. Get the job id and `ExpArrayIndex` from the game's `ClassJob` sheet; FCS doesn't define them.
-2. Add it to `Core/Enums/Actor.cs`, both `PlayerInfo` classes, `IPlayerInfo`, `PlayerInfoMapper` and `PlayerInfoResolver`.
-3. If FCS has a gauge for it, add the `Core/JobResources` and `Models/Structures/JobResources.*` models, the container properties, `JobResourcesMapper`, `JobResourceResolver` and the `Reader.JobResource.cs` case. Blue Mage has no gauge.
+1. Get the job id and `ExpArrayIndex` from the game's `ClassJob` sheet.
+2. Update `Core/Enums/Actor.cs`, both `PlayerInfo` classes, `IPlayerInfo`, `PlayerInfoMapper` and `PlayerInfoResolver`.
+3. If FCS has a gauge, add the `Core/JobResources/` and `Models/Structures/` types, the property on both containers, and the mapper, resolver and `Reader.JobResource.cs` entries.
 4. Add tests and update `DEPENDENCY.md`.
 
-## Easy to get wrong
+## Packaging
 
-- `ActorItem.Y` and `ActorItem.Z` are swapped relative to the game's vector. This is long-standing public behaviour; keep it.
-- `IsAgroed` tests the in-combat bit, not the hostile bit. Training dummies aren't hostile but can be engaged.
-- `RecastItem.Type` and `Category` both read FCS's `Type` field, where the game stores an `ActionCategory` row id.
-- `ActionItem.KeyBinds` comes from `_popUpKeybindHint`; `_keybindHint` is packed binary.
-- On its first successful call `GetChatLog()` skips lines already in the buffer, unless `ChatLogFirstRunReadsBacklog` is set.
-- FCS and `InteropGenerator.Runtime` are merged into `Sharlayan.dll` and made internal, so never expose their types publicly. Lumina, NLog and Newtonsoft.Json stay normal dependencies that consumers inherit.
-- `Sharlayan.xml` and `NLog.xsd` are generated by the build but tracked. Commit them when their content really changes.
+- FCS and `InteropGenerator.Runtime` are merged into `Sharlayan.dll` and made internal, so never expose their types. Lumina, NLog and Newtonsoft.Json stay normal dependencies that consumers inherit.
+- `Sharlayan.xml` and `NLog.xsd` are generated but tracked. Commit them when their content really changes.

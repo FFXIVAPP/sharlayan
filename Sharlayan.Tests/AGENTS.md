@@ -9,14 +9,17 @@ dotnet test Sharlayan.Tests/Sharlayan.Tests.csproj -c Debug --no-build --filter 
 
 `build.ps1` doesn't build this project, so build the solution before using `--no-build`. `test.ps1` does everything in one step.
 
-## What the key suites protect
+## What is here
 
-| Suite | Catches |
+| Item | Protects |
 |---|---|
-| `Resources/Providers/FCSDependencyIntegrityTests` | Renamed FCS types and private fields, moved chain offsets, changed struct sizes |
-| `Resources/Providers/GaugeBitFieldContractTests` | Gauge bits that no longer match FCS `[BitField]` declarations |
-| `Resources/Mappers/*` | Mapper fields pointing at the wrong offset |
-| `Core/PlayerInfoInterfaceParityTests` | Job fields missing from `IPlayerInfo` |
+| `Resources/` | Offsets, sizes and signatures taken from FFXIVClientStructs |
+| `Core/` | Public types and chat start logic |
+| `Sharlayan.Tests.csproj` | Nothing itself; turns off ILRepack so tests can see FFXIVClientStructs types |
+| `AgentsMdTests.cs` | `AGENTS.md` coverage, references and length |
+| `LoggedInStateLatchTests.cs` | Keeping the player during zone changes |
+| `LocalizationHelperTests.cs` | Language choice and fallback |
+| `LuminaLookupTests.cs`, `ReaderLuminaTests.cs` | Lookups return nothing, rather than fail, without game files |
 
 They can't catch a `[StaticAddress]` pattern that no longer matches the game, or a field whose meaning changed. Only the harness can.
 

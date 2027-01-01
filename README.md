@@ -54,13 +54,15 @@ MemoryHandler handler = SharlayanMemoryManager.Instance.AddHandler(configuration
 // your consumer must run as Administrator or AddHandler will fail to attach.
 ```
 
-Signature scanning runs in the background after `AddHandler`. Wait for the `OnMemoryLocationsFound` event, or check the matching `CanGet...()` method, before relying on a result.
+Signature scanning runs in the background after `AddHandler`. Wait for the `OnMemoryLocationsFound` event, or check the matching `CanGet...()` method, before relying on a result. `GetCurrentPlayer()` has no such method; its `Entity` is null until a character is logged in.
 
 Reading:
 
 ```csharp
 var player = handler.Reader.GetCurrentPlayer().Entity;
-Console.WriteLine($"{player.Name} - {player.Job} Lv.{player.Level} HP {player.HPCurrent}/{player.HPMax}");
+if (player != null) {
+    Console.WriteLine($"{player.Name} - {player.Job} Lv.{player.Level} HP {player.HPCurrent}/{player.HPMax}");
+}
 
 var actors  = handler.Reader.GetActors();        // PCs, NPCs, monsters
 var party   = handler.Reader.GetPartyMembers();

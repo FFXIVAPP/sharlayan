@@ -1,13 +1,14 @@
 # AGENTS.md - harness
 
-Read the root `AGENTS.md` first. The harness attaches to a running client and prints live values to compare with what the game shows. It is the only check that signatures and layouts match the installed game.
+Read the root `AGENTS.md` first. The harness attaches to a running client and prints live values to compare with what the game shows. It is the only check that signatures and layouts match the installed game. All of it is in `Program.cs`, built by `Sharlayan.Harness.csproj`; `harness.ps1` at the root builds and starts it.
 
 ```powershell
 pwsh ./harness.ps1
 ```
 
 - Run it from an **elevated** terminal with the game already running. The game blocks memory reads from non-elevated processes.
-- It keeps refreshing until Ctrl+C. Reports go to `reports/harness-<timestamp>.txt` and `harness-report.txt`; both are gitignored and contain character names, so don't commit or post them as they are.
+- It keeps refreshing until Ctrl+C. Read the newest `reports/harness-<timestamp>.txt`; stopping with Ctrl+C skips the copy to `harness-report.txt`, so that one is often old.
+- Reports are gitignored and contain character names. Don't commit or post them as they are.
 - An agent usually can't run this. Ask the user for a run, say what to look for, and don't claim live verification without one.
 
 ## Reading the report
